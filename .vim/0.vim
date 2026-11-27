@@ -1,4 +1,4 @@
-" Last-Modified: 2026-05-04T17:37:23.292786826+00:00
+" Last-Modified: 2026-11-27T19:06:33.803289530+00:00
 
 " vim:set tw=80 noml:
 set secure nobomb
@@ -4339,6 +4339,11 @@ nnoremap    <Leader>M      `[v`]
 " maybe: redo as a filter called inside UserGetCbReg().
 
 function! UserUrlPasteMunge() abort
+    if !&modifiable
+        echohl ErrorMsg | echo "E21: 'modifiable' is off" | echohl None
+        return
+    endif
+
     try
         RDCB
     catch /^Vim\%((\a\+)\)\=:E353:/
@@ -5250,6 +5255,11 @@ nnoremap    <C-Right>   g,
 " 2026-01-17 3rd way
 
 function! AppendNL(down) abort
+    if !&modifiable
+        echohl ErrorMsg | echo "E21: 'modifiable' is off" | echohl None
+        return
+    endif
+
     let l:n = v:count1
     call append('.', l:n == 1 ? '' : repeat([''], l:n))
     if a:down
