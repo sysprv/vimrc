@@ -4827,8 +4827,10 @@ command -bar FoText  setlocal
             \ | silent! setlocal formatoptions-=p
 
 " for prose
-command -bar Wr     FoText | setlocal textwidth=80 formatoptions+=a spell
-            \ indentexpr=UserTextIndent()
+" 2026-12-05    preserve textwidth if set
+command -bar Wr     FoText
+            \ | if &textwidth == 0 | setlocal textwidth=80 | endif
+            \ | setlocal formatoptions+=a spell indentexpr=UserTextIndent()
 
 " for double-spaced prose; fo-p since patch 8.1.0728.
 " joinspaces is a global option for some reason.
