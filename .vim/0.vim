@@ -1919,116 +1919,48 @@ function! UserGetScreenChar()
     return matchstr(getline('.'), '\%' . col('.') . 'c.')
 endfunction
 
-" unicode name lookup.
-" previously, lookup via https://ucdapi.org/unicode/10.0.0/codepoint/hex/
-" now, python3 has more recent UCD data.
-"
-" unicodedata doesn't have names for control characters.
-function! UserUniNames(screen_char) abort
-    if a:screen_char ==# ''
+" code point and name of each character in a:str. python has the unicode data,
+" for all but the control characters.
+function! UserUniNames(str) abort
+    if a:str ==# ''
+        " empty line; vim's own ga says the same
         return 'NUL'
     endif
 
 python3 << PYEOF
-import unicodedata
-import vim
+import unicodedata, vim
 
-# the curses.ascii module isn't present on non-unix platforms, for no good
-# reason. included inline here.
+uni_controls = (
+    'NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI '
+    'DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US').split()
+uni_nameless = {'Cc': 'control', 'Cn': 'unassigned', 'Co': 'private use',
+    'Cs': 'not UTF-8'}
 
-# begine some of python 3.11 curses.ascii
-controlnames = [
-"NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
-"BS",  "HT",  "LF",  "VT",  "FF",  "CR",  "SO",  "SI",
-"DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
-"CAN", "EM",  "SUB", "ESC", "FS",  "GS",  "RS",  "US",
-"SP"
-]
+def uni_name(c):
+    if c < ' ':
+        return uni_controls[ord(c)]
+    if c == '\x7f':
+        return 'DEL'
+    cat = unicodedata.category(c)
+    return unicodedata.name(c, '<' + uni_nameless.get(cat, cat) + '>')
 
-def _ctoi(c):
-    if type(c) == type(""):
-        return ord(c)
-    else:
-        return c
-
-def isprint(c): return 32 <= _ctoi(c) <= 126
-def isctrl(c): return 0 <= _ctoi(c) < 32
-
-def unctrl(c):
-    bits = _ctoi(c)
-    if bits == 0x7f:
-        rep = "^?"
-    elif isprint(bits & 0x7f):
-        rep = chr(bits & 0x7f)
-    else:
-        rep = "^" + chr(((bits & 0x7f) | 0x20) + 0x20)
-    if bits & 0x80:
-        return "!" + rep
-    return rep
-# end curses.ascii
-
-screen_char = vim.eval('a:screen_char')
-
-if len(screen_char) == 1 and \
-    unicodedata.category(screen_char) == 'Cc' and \
-    isctrl(screen_char) and \
-    ord(screen_char) < len(controlnames):
-    u_names = controlnames[ord(screen_char)] + \
-        ' (' + unctrl(screen_char) + ')'
-elif screen_char == "\x7f":
-    u_names = 'DEL (' + unctrl(screen_char) + ')'
-else:
-    try:
-        # unicodedata.name() wants just one char; in case
-        # screen_char is a string with combining characters -
-        # map over each char in screen_char.
-        u_names = map(unicodedata.name, screen_char)
-    except ValueError:
-        # exception just says "no such name"
-        u_names = '(UNKNOWN)'
-
+# a NUL in the buffer is a newline in vim's strings
+uni_names = ', '.join(f'U+{ord(c):04X} {uni_name(c)}'
+    for c in vim.eval('a:str').replace('\n', '\0'))
 PYEOF
 
-    " -- back in viml --
-    let l:u_names = py3eval('u_names')
-    let l:fmt = printf('''%s'' %s',
-                \ strtrans(a:screen_char), join(l:u_names, ', '))
-    return l:fmt
+    return printf('''%s'' %s', strtrans(a:str), py3eval('uni_names'))
 endfunction
 
-" test: а́ - CYRILLIC SMALL LETTER A, COMBINING ACUTE ACCENT
-if has('python3')
-    command UC  echom UserUniNames(UserGetScreenChar())
-else
-    command UC  ascii
-endif
-nnoremap    <silent> <Leader>C   :UC<CR>
-
-
-" given a string, return U+... formatted unicode scalar value for each char.
-" requires patch-7.4.1730 - build on g8 instead?
+" a better ga; the original is still there as :ascii, and does the job without
+" python.
 "
-" don't want to get into python3 strings for this.
-
-function! UserUniScalars(str) abort
-    let l:result = []
-    for i in range(len(a:str))
-        let l:n = strgetchar(a:str, i)
-        if l:n < 0
-            break
-        endif
-        call add(l:result, printf('U+%04X', l:n))
-    endfor
-    return l:result
-endfunction
-
-if has('patch-7.4.1730')
-    command UN  echom join(UserUniScalars(UserGetScreenChar()), ' ')
-else
-    command UN  echom '(not supported)
-endif
-nnoremap <silent> <Leader>U :UN<CR>
-nnoremap <silent> g7        :UN<CR>
+" test: а́ - U+0430 CYRILLIC SMALL LETTER A, U+0301 COMBINING ACUTE ACCENT
+command UC  if has('python3') | echom UserUniNames(UserGetScreenChar()) | else | ascii | endif
+nnoremap    <silent> ga         :<C-u>UC<CR>
+nnoremap    <silent> g7         :<C-u>UC<CR>
+nnoremap    <silent> <Leader>C  :<C-u>UC<CR>
+nnoremap    <silent> <Leader>U  :<C-u>UC<CR>
 
 
 " list all the syntax groups in effect under the cursor.
