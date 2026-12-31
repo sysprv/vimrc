@@ -2707,7 +2707,7 @@ function! UserColours256()
             highlight Normal guifg=#f3f3f3 guibg=#0a0a0f
         endif
         " amber
-        highlight UserDateComment ctermfg=130 guifg=#ffb000 guibg=#0a0a0f gui=italic
+        highlight UserDateComment ctermfg=130 guifg=#ffb000 gui=italic
         highlight UserHashTag ctermbg=24 guibg=#005f5f
         " trailing whitespace same as SpellBad
         highlight UserTrailingWhitespace ctermbg=24 guibg=grey25
@@ -2718,6 +2718,12 @@ function! UserColours256()
     " 2024-11-30 high-vis orange #ff7900 to firebrick3 #cd2626
     if UserCO(g:u.coflags.ui)
         highlight Cursor guifg=bg guibg=goldenrod gui=NONE
+
+        if !has('gui_running')
+            " with termguicolors, ttys use gui* too. don't paint over their
+            " own colours.
+            highlight Normal guifg=NONE guibg=NONE
+        endif
     endif
 
     let g:colors_overridden = 1
@@ -3000,9 +3006,6 @@ function! UserColoursPrelude()
         elseif &term =~# '.*kitty.*'
             " ain't gonna go editing config for the occasional run
             set background=dark termguicolors
-            let l:done = 1
-        elseif has('osxdarwin')
-            set background=dark termguicolors t_Co=16777216
             let l:done = 1
         endif
     endif
