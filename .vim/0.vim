@@ -1484,7 +1484,6 @@ else
         if &readonly    | let l:m .= '.ro'      | endif
 
         " normal buffer without a swapfile and swapfile is globally on - warn
-        " except on iOS (iVim) where swap is disabled by default.
         if &buftype == '' && (&g:swapfile && (!&l:swapfile || (&updatecount == 0)))
             let l:m .= '.!swf'
         endif
@@ -3641,10 +3640,6 @@ set sessionoptions-=options
 set sessionoptions-=resize
 set sessionoptions-=terminal
 set sessionoptions-=winpos
-if v:version < 900
-    " don't need complicated features with old vims.
-    set sessionoptions-=folds
-endif
 " sesdir - only way to get vim to not save absolute paths to buffers;
 " does save/do a "cd"; yucky.
 set sessionoptions+=sesdir
@@ -5354,8 +5349,6 @@ endfunction
 " swapinfo()        8.1.0313
 " appendbufline()   8.1.0037
 " setbufline()      8.0.1039
-"
-" enough to work on current iVim.
 
 " is the process that owns the swap file still alive on this host?
 " a valid swap file always records a nonzero pid, but on ios the pid is
@@ -5995,22 +5988,6 @@ augroup UserVimRcIndent
     " my loss.
     autocmd BufNewFile,BufRead *.tf setfiletype terraform | echow 'TinyFugue'
 augroup end
-
-
-" other: v:this_session
-function! UserMakeDefaultSession() abort
-    " don't do the initial creation, that's up to the user.
-    if !filereadable('Session.vim')
-        return 0
-    endif
-
-    " if hasn't been written to in N s
-    let l:mk = (localtime() - getftime('Session.vim')) > 20
-    if l:mk
-        silent mksession!
-    endif
-    return l:mk
-endfunction
 
 
 " autogroup for my weird syntax dealings

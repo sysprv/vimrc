@@ -7,7 +7,7 @@
 #
 # the pure decision tables are covered by ../swap_decision_test.vim; this
 # covers what vim itself does around the handler. the vim facts these
-# scenarios pin down (checked in memline.c of 9.1 and of iVim's 8.1.2110):
+# scenarios pin down (checked in memline.c of 9.1 and of iVim's old 8.1.2110):
 #
 # - findswapname() runs the ATTENTION block, SwapExists included, only for
 #   the .swp name. .swo, .swn, ... are skipped silently to the next free
