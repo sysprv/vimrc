@@ -858,8 +858,8 @@ set scrolloff=2
 set cpoptions-=A        " don't modify alternate filename on :w <fn>
 
 "set confirm
-" 2026-10-07 try living without autowriteall
-set autoread autowrite autowriteall
+" 2026-12-31 living without autowriteall
+set autoread autowrite
 set hidden
 set matchpairs+=<:>,«:»,｢:｣
 
