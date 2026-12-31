@@ -534,7 +534,8 @@ endfunction
 " }}}
 
 " for mbbill/undotree - wide diff window
-let g:undotree_DiffCommand = "/usr/bin/diff -u"
+" there's no /usr/bin/diff on an iPhone, iVim has its own.
+let g:undotree_DiffCommand = has('ivim') ? 'diff -u' : '/usr/bin/diff -u'
 let g:undotree_WindowLayout = 2
 let g:undotree_ShortIndicators = 1
 let g:undotree_HelpLine = 0
