@@ -1761,7 +1761,7 @@ def rfc3339ns():
     # just the zone info
     z = t[-6:]
     # final value
-    return f'{p}.{tm_frac}{z}'
+    return f'{p}.{tm_frac:09d}{z}'
 
 PYEOF
 
