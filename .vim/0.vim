@@ -5932,9 +5932,15 @@ augroup UserVimRc
 
     autocmd VimEnter *  call UserClearVColorNames()
 
-    " latro
+    " latro. iVim restores the last session by itself, and that leaves vim in
+    " iVim's own folder (sesdir) - go home. no such session: use mine.
     if has('ivim')
-        autocmd VimEnter * ++nested silent source Session.vim
+        autocmd VimEnter * ++nested
+                    \ if v:this_session !=# '' |
+                    \     cd ~ |
+                    \ elseif filereadable('Session.vim') |
+                    \     silent source Session.vim |
+                    \ endif
     endif
 augroup end
 " /UserVimRc
